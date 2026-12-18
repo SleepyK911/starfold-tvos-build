@@ -1,0 +1,212 @@
+name: Build Starfold Apple TV controller pulse
+
+on:
+  push:
+    paths: [.github/workflows/build-starfold-tv-pulse.yml]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  build:
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      - name: Archive and verify tvOS IPA
+        shell: bash
+        run: |
+          set -euo pipefail
+          xcodebuild -version
+          if ! xcrun --sdk appletvos metal --version; then
+            xcodebuild -downloadComponent MetalToolchain
+          fi
+          revision=1d30a4c08042f78df5ce70750922374ef1612a1f
+          git init --quiet source
+          git -C source fetch --quiet --depth=1 https://github.com/JarvanSun/Starfold.git "$revision"
+          git -C source checkout --quiet --detach FETCH_HEAD
+          test "$(git -C source rev-parse HEAD)" = "$revision"
+          base64 -D <<'IDLE_PATCH' | gzip -dc > idle.patch
+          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
+          p3fF3frwZxPcN4Usksz8UPbi1cwXZNg+y6HqXuzDrSIEMT65N9CFwPBJRHmhTJRiTqBgWQQsiuyT
+          vEm8LG6WFZUANyaiFQMpj8AFJ5DuHKBoAi4iUQhucAQxhyfwOy2o1UQjBo6e5AK16kipZrWiwGbV
+          Q4/wBYIQQfCNwAVqEMBCIxTGZ6tw09bbEKUJ5wjMQ0IUCJPxko/JKOYE7QEqytfjLZvom0rXGNfy
+          28err+ICBW+aXl98/FeX//S3X3z86eVPPvni43+5/LfvffnDn13+6IPP333vy3/45Ksf/8vlT372
+          1Y9/98X//PTy+997/tsPn//nj57/8O+/ev+j//2v71/+5kOg1pe/+Oj3n316+YNfPv+Pn1/+9V9c
+          /vT9Lz/5OZD08jf/+OUvPvr83fe++OwHl7/69Pn3P7n8+OPLDz58/uFvfv/nn/3+s0+f//evv/zF
+          p8//8pefv/ve8w/++fLH//78ez+5/NXfQW+/+/Tzd98rJZT+qlXD1dhVm/x/EIbBN4lpAR+IP/8G
+          8YVA6fkH73/10c9ueBLUnu4bRH4RiK8ut/oGTcGXP/ytiA9Hz9//1+e//psbngbpW/gGzYKpKAFV
+          9Fqa+fDNmZMvTEUp9KPUVXNMjuo3713qy981MudFdw+3FpBIoL+c/ZDwmPonJBHL1wifQ+pKlpmD
+          FLQsmtY1uf8HWCM/fKl+AAA=
+          IDLE_PATCH
+          echo "f4e0986332fb627b74494af543488bb13b6efda25b57722fd275c19d79105e37  idle.patch" | shasum -a 256 -c -
+          git -C source apply --index ../idle.patch
+          git -C source diff --check HEAD
+          xcodebuild -project source/Starfold.xcodeproj \
+            -scheme StarfoldTV -configuration Release -sdk appletvos \
+            -destination 'generic/platform=tvOS' \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            -archivePath "$RUNNER_TEMP/Starfold.xcarchive" \
+            -onlyUsePackageVersionsFromResolvedFile \
+            CURRENT_PROJECT_VERSION=9 CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO archive
+          app="$RUNNER_TEMP/Starfold.xcarchive/Products/Applications/Starfold.app"
+          extension="$app/PlugIns/StarfoldTopShelf.appex"
+          framework="$app/Frameworks/LiveKitWebRTC.framework"
+          plist_value() {
+            /usr/libexec/PlistBuddy -c "Print :$2" "$1/Info.plist"
+          }
+          [[ $(plist_value "$app" CFBundleSupportedPlatforms:0) == AppleTVOS ]]
+          [[ $(plist_value "$app" MinimumOSVersion) == 26.0 ]]
+          [[ $(plist_value "$app" CFBundleVersion) == 9 ]]
+          [[ $(plist_value "$extension" CFBundleVersion) == 9 ]]
+          [[ $(plist_value "$extension" NSExtension:NSExtensionPointIdentifier) == com.apple.tv-top-shelf ]]
+          [[ $(plist_value "$app" StarfoldAppGroup) == "$(plist_value "$extension" StarfoldAppGroup)" ]]
+          [[ -s "$app/Assets.car" ]]
+          [[ -s "$app/StreamKit_StreamKit.bundle/default.metallib" ]]
+          [[ -z $(find "$app" -name embedded.mobileprovision -print -quit) ]]
+          for bundle in "$app" "$extension" "$framework"; do
+            binary="$bundle/$(plist_value "$bundle" CFBundleExecutable)"
+            xcrun lipo "$binary" -verify_arch arm64
+            xcrun vtool -show-build "$binary" | grep -E '[[:space:]]platform[[:space:]]+TVOS[[:space:]]*$'
+          done
+          mkdir Payload
+          ditto "$app" Payload/Starfold.app
+          cp source/LICENSE source/THIRD_PARTY_NOTICES.md Payload/Starfold.app/
+          ditto -c -k --norsrc --keepParent Payload Starfold-1.1-1d30a4c-TV-Pulse-tvos-arm64-unsigned.ipa
+          unzip -tq Starfold-1.1-1d30a4c-TV-Pulse-tvos-arm64-unsigned.ipa
+          shasum -a 256 Starfold-1.1-1d30a4c-TV-Pulse-tvos-arm64-unsigned.ipa
+      - name: Upload unsigned IPA
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Starfold-1.1-1d30a4c-TV-Pulse-tvos-arm64-unsigned
+          path: Starfold-1.1-1d30a4c-TV-Pulse-tvos-arm64-unsigned.ipa
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+      - name: Test StreamKit
+        shell: bash
+        run: bash source/scripts/test.sh StreamKit
